@@ -1,31 +1,32 @@
 import { useState, useEffect } from "react"
 import { UsersTable } from "./users-table"
 import { Pagination } from "./pagination"
+import { PageSizeSelector } from "./page-size-selector"
 import { usersService, type User } from "../repository/usersService"
-
-const ITEMS_PER_PAGE = 10
+import { Loader2 } from "lucide-react"
 
 export function UsersPage() {
   const [users, setUsers] = useState<User[]>([])
   const [currentPage, setCurrentPage] = useState(1)
+  const [pageSize, setPageSize] = useState(10)
   const [totalPages, setTotalPages] = useState(1)
   const [totalUsers, setTotalUsers] = useState(0)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
-  const fetchUsers = async (page: number) => {
+  const fetchUsers = async (page: number, limit: number) => {
     try {
       setLoading(true)
       setError(null)
 
       const response = await usersService.fetchAll({
         page,
-        limit: ITEMS_PER_PAGE
+        limit
       })
 
       setUsers(response.data)
       setTotalUsers(response.total ?? 0)
-      setTotalPages(Math.ceil((response.total ?? 0) / ITEMS_PER_PAGE))
+      setTotalPages(Math.ceil((response.total ?? 0) / limit))
     } catch (err) {
       setError('Failed to fetch users. Please try again later.')
       console.error('Error fetching users:', err)
@@ -35,22 +36,18 @@ export function UsersPage() {
   }
 
   useEffect(() => {
-    fetchUsers(currentPage)
-  }, [currentPage])
+    fetchUsers(currentPage, pageSize)
+  }, [currentPage, pageSize])
 
   const handlePageChange = (page: number) => {
     setCurrentPage(page)
   }
 
-  if (loading) {
-    return (
-      <div className="container mx-auto py-8 px-4">
-        <div className="flex items-center justify-center h-64">
-          <p className="text-gray-600">Loading users...</p>
-        </div>
-      </div>
-    )
+  const handlePageSizeChange = (newPageSize: number) => {
+    setPageSize(newPageSize)
+    setCurrentPage(1)
   }
+
 
   if (error) {
     return (
@@ -59,7 +56,7 @@ export function UsersPage() {
           <div className="text-center">
             <p className="text-red-600 mb-4">{error}</p>
             <button
-              onClick={() => fetchUsers(currentPage)}
+              onClick={() => fetchUsers(currentPage, pageSize)}
               className="px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600"
             >
               Retry
@@ -78,19 +75,33 @@ export function UsersPage() {
       </div>
 
       <div className="space-y-4">
-        <UsersTable users={users} />
+        {loading ? <Loader2 className="animate-spin h-10 w-10 flex  mt-20  mx-auto justify-center items-center" /> :
+          <>
+            <div className="flex items-center justify-between mb-4">
+              <PageSizeSelector
+                pageSize={pageSize}
+                onPageSizeChange={handlePageSizeChange}
+              />
+              <div className="text-sm text-gray-700">
+                Total: {totalUsers} users
+              </div>
+            </div>
 
-        <div className="flex items-center justify-between">
-          <p className="text-sm text-gray-700">
-            Showing {((currentPage - 1) * ITEMS_PER_PAGE) + 1} to {Math.min(currentPage * ITEMS_PER_PAGE, totalUsers)} of {totalUsers} users
-          </p>
+            <UsersTable users={users} />
 
-          <Pagination
-            currentPage={currentPage}
-            totalPages={totalPages}
-            onPageChange={handlePageChange}
-          />
-        </div>
+            <div className="flex items-center justify-between">
+              <p className="text-sm text-gray-700">
+                Showing {((currentPage - 1) * pageSize) + 1} to {Math.min(currentPage * pageSize, totalUsers)} of {totalUsers} users
+              </p>
+
+              <Pagination
+                currentPage={currentPage}
+                totalPages={totalPages}
+                onPageChange={handlePageChange}
+              />
+            </div>
+          </>
+        }
       </div>
     </div>
   )
