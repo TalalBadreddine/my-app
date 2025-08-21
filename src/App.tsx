@@ -1,11 +1,9 @@
 import './App.css'
+import { UsersPage } from './components/users-page'
 
 function App() {
-
   return (
-    <>
-      <div className='bg-red-500'>test</div>
-    </>
+    <UsersPage />
   )
 }
 

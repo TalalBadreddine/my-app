@@ -38,7 +38,7 @@ export const usersService = {
 
       return {
         data: response.data,
-        total: response.headers['x-total-count'] ? parseInt(response.headers['x-total-count']) : undefined,
+        total: response.data.length,
         page,
         limit,
       };
