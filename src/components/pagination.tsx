@@ -3,12 +3,11 @@ import { ChevronLeft, ChevronRight } from "lucide-react"
 
 interface PaginationProps {
   currentPage: number
-  totalPages: number
+  hasNextPage: boolean
   onPageChange: (page: number) => void
 }
 
-export function Pagination({ currentPage, totalPages, onPageChange }: PaginationProps) {
-  const hasNextPage = currentPage < totalPages
+export function Pagination({ currentPage, hasNextPage, onPageChange }: PaginationProps) {
   const hasPreviousPage = currentPage > 1
 
   return (
@@ -25,7 +24,7 @@ export function Pagination({ currentPage, totalPages, onPageChange }: Pagination
 
       <div className="flex items-center space-x-2">
         <span className="text-sm text-gray-700">
-          Page {currentPage} of {totalPages}
+          Page {currentPage}
         </span>
       </div>
 

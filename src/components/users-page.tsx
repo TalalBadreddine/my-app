@@ -9,10 +9,10 @@ export function UsersPage() {
   const [users, setUsers] = useState<User[]>([])
   const [currentPage, setCurrentPage] = useState(1)
   const [pageSize, setPageSize] = useState(10)
-  const [totalPages, setTotalPages] = useState(1)
-  const [totalUsers, setTotalUsers] = useState(0)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  const [hasNextPage, setHasNextPage] = useState(true)
+  const [totalUsers, setTotalUsers] = useState(0)
 
   const fetchUsers = async (page: number, limit: number) => {
     try {
@@ -23,10 +23,12 @@ export function UsersPage() {
         page,
         limit
       })
-
+      
       setUsers(response.data)
       setTotalUsers(response.total ?? 0)
-      setTotalPages(Math.ceil((response.total ?? 0) / limit))
+      
+      // If we got fewer users than requested, there's no next page
+      setHasNextPage(response.data.length === limit)
     } catch (err) {
       setError('Failed to fetch users. Please try again later.')
       console.error('Error fetching users:', err)
@@ -91,12 +93,12 @@ export function UsersPage() {
 
             <div className="flex items-center justify-between">
               <p className="text-sm text-gray-700">
-                Showing {((currentPage - 1) * pageSize) + 1} to {Math.min(currentPage * pageSize, totalUsers)} of {totalUsers} users
+                Showing {((currentPage - 1) * pageSize) + 1} to {Math.min(currentPage * pageSize, (currentPage - 1) * pageSize + users.length)} of {totalUsers} users
               </p>
 
               <Pagination
                 currentPage={currentPage}
-                totalPages={totalPages}
+                hasNextPage={hasNextPage}
                 onPageChange={handlePageChange}
               />
             </div>

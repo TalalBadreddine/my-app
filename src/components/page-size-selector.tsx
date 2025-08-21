@@ -7,7 +7,7 @@ interface PageSizeSelectorProps {
 export function PageSizeSelector({
   pageSize,
   onPageSizeChange,
-  options = [10, 25, 50]
+  options = [10, 25, 50, 61]
 }: PageSizeSelectorProps) {
   return (
     <div className="flex items-center space-x-2">
